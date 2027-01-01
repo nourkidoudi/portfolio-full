@@ -1,6 +1,6 @@
 replicaCount: 2
 image:
-  repository: 192.168.201.136:32702/idp-platform/portfolio-frontend
+  repository: 192.168.201.136:30002/idp-platform/portfolio-frontend
   tag: latest
   pullPolicy: Always
 service:
