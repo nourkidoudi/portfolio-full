@@ -1,0 +1,10 @@
+---
+- name: Déployer vault
+  kubernetes.core.k8s:
+    state: present
+    namespace: vault
+    definition:
+      apiVersion: apps/v1
+      kind: Deployment
+      metadata:
+        name: vault

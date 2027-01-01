@@ -1,0 +1,4 @@
+---
+- name: Redémarrer grafana
+  kubernetes.core.k8s:
+    state: present

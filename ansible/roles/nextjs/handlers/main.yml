@@ -1,0 +1,10 @@
+---
+- name: Redémarrer frontend
+  kubernetes.core.k8s:
+    state: present
+    namespace: default
+    definition:
+      apiVersion: apps/v1
+      kind: Deployment
+      metadata:
+        name: portfolio-frontend

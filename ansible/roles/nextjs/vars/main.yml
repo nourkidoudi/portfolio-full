@@ -1,0 +1,5 @@
+---
+app_name: portfolio
+namespace: default
+replicas: 2
+image: 192.168.201.136:32702/idp-platform/portfolio-frontend:latest

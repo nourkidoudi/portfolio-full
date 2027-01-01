@@ -1,0 +1,14 @@
+---
+- name: Déployer l'application portfolio
+  hosts: app
+  become: true
+  roles:
+    - nextjs
+    - express
+    - argocd
+    - jenkins
+    - harbor
+    - prometheus
+    - grafana
+    - vault
+    - sonarqube

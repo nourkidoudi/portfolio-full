@@ -1,0 +1,4 @@
+---
+- name: Redémarrer prometheus
+  kubernetes.core.k8s:
+    state: present

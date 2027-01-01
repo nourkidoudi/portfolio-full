@@ -1,0 +1,24 @@
+- name: Déployer frontend Next.js
+  kubernetes.core.k8s:
+    state: present
+    namespace: default
+    definition:
+      apiVersion: apps/v1
+      kind: Deployment
+      metadata:
+        name: portfolio-frontend
+      spec:
+        replicas: 2
+        selector:
+          matchLabels:
+            app: portfolio-frontend
+        template:
+          metadata:
+            labels:
+              app: portfolio-frontend
+          spec:
+            containers:
+              - name: frontend
+                image: 192.168.201.136:32702/idp-platform/portfolio-frontend:latest
+                ports:
+                  - containerPort: 3000

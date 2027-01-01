@@ -1,0 +1,4 @@
+site_name: portfolio
+nav:
+  - Accueil: index.md
+  - Architecture: architecture.md

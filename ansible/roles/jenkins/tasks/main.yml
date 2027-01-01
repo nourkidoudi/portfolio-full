@@ -1,0 +1,10 @@
+---
+- name: Déployer jenkins
+  kubernetes.core.k8s:
+    state: present
+    namespace: jenkins
+    definition:
+      apiVersion: apps/v1
+      kind: Deployment
+      metadata:
+        name: jenkins

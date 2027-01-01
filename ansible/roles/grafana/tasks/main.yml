@@ -1,0 +1,10 @@
+---
+- name: Déployer grafana
+  kubernetes.core.k8s:
+    state: present
+    namespace: grafana
+    definition:
+      apiVersion: apps/v1
+      kind: Deployment
+      metadata:
+        name: grafana

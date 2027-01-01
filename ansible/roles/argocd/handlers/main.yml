@@ -1,0 +1,4 @@
+---
+- name: Redémarrer argocd
+  kubernetes.core.k8s:
+    state: present

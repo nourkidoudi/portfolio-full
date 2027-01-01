@@ -1,0 +1,4 @@
+---
+- name: Redémarrer sonarqube
+  kubernetes.core.k8s:
+    state: present

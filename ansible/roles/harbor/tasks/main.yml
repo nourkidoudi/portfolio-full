@@ -1,0 +1,10 @@
+---
+- name: Déployer harbor
+  kubernetes.core.k8s:
+    state: present
+    namespace: harbor
+    definition:
+      apiVersion: apps/v1
+      kind: Deployment
+      metadata:
+        name: harbor

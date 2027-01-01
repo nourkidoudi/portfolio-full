@@ -1,0 +1,4 @@
+---
+- name: Redémarrer jenkins
+  kubernetes.core.k8s:
+    state: present

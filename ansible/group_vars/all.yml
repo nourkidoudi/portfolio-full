@@ -1,0 +1,5 @@
+---
+namespace: default
+replicas: 2
+harbor_project: idp-platform
+app_name: portfolio

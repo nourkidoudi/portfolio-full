@@ -1,0 +1,10 @@
+---
+- name: Déployer sonarqube
+  kubernetes.core.k8s:
+    state: present
+    namespace: sonarqube
+    definition:
+      apiVersion: apps/v1
+      kind: Deployment
+      metadata:
+        name: sonarqube
