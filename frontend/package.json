@@ -9,7 +9,7 @@
     "test": "echo 'test ok'"
   },
   "dependencies": {
-    "next": "^14.2.0",
+    "next": "^16.5.3",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "@opentelemetry/api": "^1.9.0",
