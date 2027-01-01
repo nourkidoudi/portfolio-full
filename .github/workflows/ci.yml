@@ -15,20 +15,20 @@ env:
 jobs:
   quality:
     name: Lint & Tests
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 20
       - name: Install & lint frontend
-        run: cd frontend && npm ci && npm run lint && npm test --if-present
+        run: cd frontend && npm install && npm run lint && npm test --if-present
       - name: Install & lint backend
-        run: cd backend && npm ci && npm run lint && npm test --if-present
+        run: cd backend && npm install && npm run lint && npm test --if-present
 
   security:
     name: Security Scan
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
     steps:
       - uses: actions/checkout@v4
       - name: Snyk scan
@@ -50,7 +50,7 @@ jobs:
 
   build:
     name: Build & Push to Harbor
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
     needs: [quality, security]
     steps:
       - uses: actions/checkout@v4
@@ -83,7 +83,7 @@ jobs:
 
   sonar:
     name: SonarQube Analysis
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
     needs: [quality]
     steps:
       - uses: actions/checkout@v4
@@ -98,7 +98,7 @@ jobs:
 
   gitops:
     name: Update GitOps Manifest
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
     needs: [build]
     steps:
       - uses: actions/checkout@v4
