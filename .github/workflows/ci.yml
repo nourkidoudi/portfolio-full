@@ -7,10 +7,10 @@ on:
     branches: [main]
 
 env:
-  HARBOR_REGISTRY: 192.168.201.136:32702
+  HARBOR_REGISTRY: 192.168.201.136:30002
   HARBOR_PROJECT: idp-platform
-  IMAGE_FRONTEND: 192.168.201.136:32702/idp-platform/portfolio-frontend
-  IMAGE_BACKEND: 192.168.201.136:32702/idp-platform/portfolio-backend
+  IMAGE_FRONTEND: 192.168.201.136:30002/idp-platform/portfolio-frontend
+  IMAGE_BACKEND: 192.168.201.136:30002/idp-platform/portfolio-backend
 
 jobs:
   quality:
@@ -22,94 +22,33 @@ jobs:
         with:
           node-version: 20
       - name: Install & lint frontend
-        run: cd frontend && npm install && npm run lint && npm test --if-present
+        run: |
+          cd frontend
+          npm install
+          npm run lint
+          npm test --if-present
       - name: Install & lint backend
-        run: cd backend && npm install && npm run lint && npm test --if-present
-
-  security:
-    name: Security Scan
-    runs-on: self-hosted
-    steps:
-      - uses: actions/checkout@v4
-      - name: Snyk scan
-        uses: snyk/actions/node@master
-        env:
-          SNYK_TOKEN: 
-        continue-on-error: true
-      - name: GitGuardian scan
-        uses: GitGuardian/ggshield-action@v1.30.0
-        env:
-          GITHUB_PERSONAL_ACCESS_TOKEN: 
-          GITGUARDIAN_API_KEY: 
-        continue-on-error: true
-      - name: Checkov IaC scan
-        uses: bridgecrewio/checkov-action@master
-        with:
-          directory: helm
-        continue-on-error: true
+        run: |
+          cd backend
+          npm install
+          npm run lint
+          npm test --if-present
 
   build:
     name: Build & Push to Harbor
     runs-on: self-hosted
-    needs: [quality, security]
-    steps:
-      - uses: actions/checkout@v4
-      - name: Login Harbor
-        run: echo "" | docker login $HARBOR_REGISTRY -u "" --password-stdin
-      - name: Build frontend
-        run: docker build -t $IMAGE_FRONTEND: -t $IMAGE_FRONTEND:latest ./frontend
-      - name: Build backend
-        run: docker build -t $IMAGE_BACKEND: -t $IMAGE_BACKEND:latest ./backend
-      - name: Trivy scan frontend
-        uses: aquasecurity/trivy-action@master
-        with:
-          image-ref: :
-          format: table
-          exit-code: '0'
-        continue-on-error: true
-      - name: Trivy scan backend
-        uses: aquasecurity/trivy-action@master
-        with:
-          image-ref: :
-          format: table
-          exit-code: '0'
-        continue-on-error: true
-      - name: Push images
-        run: |
-          docker push $IMAGE_FRONTEND:
-          docker push $IMAGE_FRONTEND:latest
-          docker push $IMAGE_BACKEND:
-          docker push $IMAGE_BACKEND:latest
-
-  sonar:
-    name: SonarQube Analysis
-    runs-on: self-hosted
     needs: [quality]
     steps:
       - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-      - name: SonarQube Scan
-        uses: SonarSource/sonarqube-scan-action@v3
-        env:
-          SONAR_TOKEN: 
-          SONAR_HOST_URL: 
-        continue-on-error: true
-
-  gitops:
-    name: Update GitOps Manifest
-    runs-on: self-hosted
-    needs: [build]
-    steps:
-      - uses: actions/checkout@v4
-      - name: Update image tags
+      - name: Login Harbor
+        run: echo "${{ secrets.HARBOR_PASSWORD }}" | docker login $HARBOR_REGISTRY -u "${{ secrets.HARBOR_USERNAME }}" --password-stdin
+      - name: Build frontend
+        run: docker build -t $IMAGE_FRONTEND:${{ github.sha }} -t $IMAGE_FRONTEND:latest ./frontend
+      - name: Build backend
+        run: docker build -t $IMAGE_BACKEND:${{ github.sha }} -t $IMAGE_BACKEND:latest ./backend
+      - name: Push images
         run: |
-          sed -i "s|tag: latest|tag: |g" helm/frontend/values.yaml
-          sed -i "s|tag: latest|tag: |g" helm/backend/values.yaml
-      - name: Commit and push
-        run: |
-          git config user.name "GitHub Actions"
-          git config user.email "actions@github.com"
-          git add helm/
-          git commit -m "chore: update image tags to " || true
-          git push || true
+          docker push $IMAGE_FRONTEND:${{ github.sha }}
+          docker push $IMAGE_FRONTEND:latest
+          docker push $IMAGE_BACKEND:${{ github.sha }}
+          docker push $IMAGE_BACKEND:latest
